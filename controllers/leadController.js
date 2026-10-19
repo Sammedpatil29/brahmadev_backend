@@ -16,9 +16,10 @@ export const createMetaLead = async (req, res) => {
       name: leadData.name,
       contact: leadData.contact,
       city: leadData.city,
-      time: leadData.time,
-      platform: leadData.platform,
-      response: 'new'
+      time: leadData.time || new Date(),
+      platform: leadData.platform || 'Website',
+      response: 'new',
+      comment: Array.isArray(leadData.comment) ? leadData.comment : []
     });
 
     // Broadcast new lead via Socket.IO in real-time
@@ -60,10 +61,15 @@ export const createMetaLead = async (req, res) => {
       <span style="background-color: #f0f4f0; color: #2e7d32; padding: 4px 12px; border-radius: 20px; font-size: 14px; font-weight: 600;">${leadData.platform}</span>
     </div>
 
-    <div style="margin-bottom: 25px;">
+    <div style="margin-bottom: 15px;">
       <span style="font-weight: 600; color: #555; width: 100px; display: inline-block;">⏰ Time:</span>
-      <span style="color: #757575; font-size: 14px;">${leadData.time}</span>
+      <span style="color: #757575; font-size: 14px;">${leadData.time || new Date().toLocaleString('en-IN')}</span>
     </div>
+    ${Array.isArray(leadData.comment) && leadData.comment.length > 0 ? `
+    <div style="margin-bottom: 25px; background-color: #f9f9f9; padding: 12px; border-radius: 8px; border-left: 4px solid #2e7d32;">
+      <span style="font-weight: 600; color: #2e7d32; display: block; margin-bottom: 5px;">📝 Details / Notes:</span>
+      <span style="color: #333; font-size: 14px; line-height: 1.4;">${leadData.comment.map(c => c.text).join('<br>')}</span>
+    </div>` : ''}
 
     <div style="text-align: center; margin-bottom: 10px;">
       <a href="tel:${leadData.contact}" style="background-color: #2e7d32; color: #ffffff; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
