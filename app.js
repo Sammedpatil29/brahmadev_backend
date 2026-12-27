@@ -5,7 +5,7 @@ import dotenv from "dotenv";
 dotenv.config();
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { sequelize } from './db.js';
+import { sequelize, dbReady } from './db.js';
 import { initSocket } from './services/socketService.js';
 import userRoutes from './routes/userRoutes.js';
 import siteRoutes from './routes/siteRoutes.js';
@@ -61,7 +61,7 @@ app.use('/ota', (req, res, next) => {
 
 // ✅ Root route
 app.get('/', (req, res) => {
-  res.send('🚀 Express + Sequelize + Neon PostgreSQL API running!');
+  res.send('🚀 Express + Sequelize + PostgreSQL API running!');
 });
 
 app.use('/', userRoutes);
@@ -77,14 +77,16 @@ server.listen(PORT, '0.0.0.0', () => console.log(`Server running on port ${PORT}
 // ✅ Resilient database synchronization with safe column checks
 (async () => {
   try {
-    // 0. Flush stale PostgreSQL catalog/session caches (prevents "cache lookup failed" in pooled environments like Neon)
-    await sequelize.query('DISCARD ALL;').catch(() => {});
+    const isConnected = await dbReady;
+    if (!isConnected) {
+      return;
+    }
 
     // 1. Initial base sync (creates missing tables like Invoices without destructive alters)
     await sequelize.sync();
     console.log('✅ Base tables verified / created');
 
-    // 2. Safe idempotent column additions for PostgreSQL (Neon)
+    // 2. Safe idempotent column additions for PostgreSQL
     // Prevents errors when adding new fields to existing tables
     await sequelize.query(`
       DO $$ 
