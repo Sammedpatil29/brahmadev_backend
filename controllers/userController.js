@@ -131,7 +131,7 @@ export const updateFcmToken = async (req, res) => {
 };
 
 export const verifyToken = async (req, res) => {
-  const { token } = req.body;
+  const { token } = req.body || {};
 
   if (!token) {
     return res.status(400).json({ valid: false, error: 'Token missing' });
@@ -149,7 +149,7 @@ export const verifyToken = async (req, res) => {
 };
 
 export const login = async (req, res) => {
-  const { phone, password } = req.body;
+  const { phone, password } = req.body || {};
 
   if (!phone || !password) {
     return res.status(400).json({ error: 'Phone and password are required' });
@@ -168,7 +168,7 @@ export const login = async (req, res) => {
       user: { id: user.id, name: user.name, phone: user.phone, email: user.email, role: user.role }
     });
   } catch (error) {
-    console.error(error);
+    console.error('Login error:', error);
     res.status(500).json({ error: 'Server error' });
   }
 };
